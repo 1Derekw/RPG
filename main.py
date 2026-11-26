@@ -222,7 +222,15 @@ _WEIGHT_TOOLTIP_JS = r"""
 
 
 def Page(state, content, *args, **kwargs):
-    # Leave the map screen's layout untouched; compact every other screen.
+    # Drafter renders many components inline by default. Wrap each
+    # top-level page component in a Div so separate sections, labels,
+    # headings, and buttons start on their own line. Components that are
+    # intentionally grouped together inside an existing Div stay grouped.
+    # The map screen keeps its original layout.
+    if getattr(state, "screen", None) != "map":
+        content = [Div(component) for component in content]
+
+    # Keep the compact styling on the screens that previously used it.
     if getattr(state, "screen", None) not in ("map", "storage", "craft", "loot"):
         existing_css = kwargs.get("css", "")
         kwargs["css"] = _COMPACT_SCREEN_CSS + "\n" + existing_css
@@ -4562,4 +4570,3 @@ start_server(
     theme="terminal",
     site_title="THE DUNGEON"
 )
-
